@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 import app.models  # noqa: F401  触发模型注册
+from app.api import api_router
 from app.db import Base, engine
 
 
@@ -20,6 +21,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="SellerPilot API", version="0.1.0", lifespan=lifespan)
+app.include_router(api_router)
 
 app.add_middleware(
     CORSMiddleware,
