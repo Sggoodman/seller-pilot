@@ -17,7 +17,11 @@ async def lifespan(_: FastAPI):
     with engine.begin() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.create_all(engine)
+    from app.core import scheduler
+
+    task = scheduler.create_task()
     yield
+    scheduler.cancel(task)
 
 
 app = FastAPI(title="SellerPilot API", version="0.1.0", lifespan=lifespan)
