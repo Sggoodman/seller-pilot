@@ -1,0 +1,23 @@
+# 开发环境：只起 PostgreSQL(pgvector)，后端前端本地运行便于调试
+# 全栈容器化部署见 docker-compose.prod.yml
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: sellerpilot-db
+    environment:
+      POSTGRES_USER: sellerpilot
+      POSTGRES_PASSWORD: sellerpilot
+      POSTGRES_DB: sellerpilot
+    ports:
+      - "5433:5432"  # 宿主机 5433，避开本机可能已装的 PostgreSQL
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sellerpilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
