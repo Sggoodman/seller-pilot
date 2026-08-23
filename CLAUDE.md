@@ -10,6 +10,7 @@ SellerPilot（卖家领航）：面向 Amazon 跨境电商的内部运营工作�
 
 ```bash
 # 数据库（开发期只起 PG 容器，映射宿主机 5433 避开本机 PostgreSQL）
+# 工程 name=sellerpilot-dev，与全栈部署（工程名 glm-chat）的容器和卷完全隔离，两者可同时跑
 docker compose up -d
 
 # 后端（backend/ 目录下）

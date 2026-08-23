@@ -1,5 +1,8 @@
 # 开发环境：只起 PostgreSQL(pgvector)，后端前端本地运行便于调试
 # 全栈容器化部署见 docker-compose.prod.yml
+# name 让本工程与全栈部署（默认工程名 glm-chat）彻底隔离，避免容器/卷被互相重建
+name: sellerpilot-dev
+
 services:
   db:
     image: pgvector/pgvector:pg16

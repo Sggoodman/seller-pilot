@@ -2,6 +2,10 @@
 .env
 .env.local
 
+# IDE
+.idea/
+.vscode/
+
 # Python
 __pycache__/
 *.pyc
