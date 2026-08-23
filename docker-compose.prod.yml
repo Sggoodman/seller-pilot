@@ -1,0 +1,41 @@
+# 全栈一键部署：docker compose -f docker-compose.prod.yml up -d --build
+# 首次启动后进入 backend 容器灌种子数据：
+#   docker compose -f docker-compose.prod.yml exec backend uv run python -m app.seed
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: sellerpilot
+      POSTGRES_PASSWORD: sellerpilot
+      POSTGRES_DB: sellerpilot
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sellerpilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://sellerpilot:sellerpilot@db:5432/sellerpilot
+      ZAI_API_KEY: ${ZAI_API_KEY}
+      ZAI_BASE_URL: ${ZAI_BASE_URL:-https://open.bigmodel.cn/api/v1}
+      ZAI_MODEL: ${ZAI_MODEL:-glm-5.3}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
